@@ -791,8 +791,8 @@ let currentSpeed = 0.1, spawnDelay = 5000, zombiesSpawned = 0, zombieSpeed = 0.0
 // ── Audio ─────────────────────────────────────────────────────────────────
 const audioContext = new (window.AudioContext || window.webkitAudioContext)();
 let gunBuffer, explosionBuffer;
-fetch('dependencies/gun_shot.mp3').then(r=>r.arrayBuffer()).then(d=>audioContext.decodeAudioData(d)).then(b=>{gunBuffer=b;}).catch(()=>{});
-fetch('dependencies/explosion.mp3').then(r=>r.arrayBuffer()).then(d=>audioContext.decodeAudioData(d)).then(b=>{explosionBuffer=b;}).catch(()=>{});
+fetch('gun_shot.mp3').then(r=>r.arrayBuffer()).then(d=>audioContext.decodeAudioData(d)).then(b=>{gunBuffer=b;}).catch(()=>{});
+fetch('explosion.mp3').then(r=>r.arrayBuffer()).then(d=>audioContext.decodeAudioData(d)).then(b=>{explosionBuffer=b;}).catch(()=>{});
 document.addEventListener('click', () => { if (audioContext.state === 'suspended') audioContext.resume(); });
 
 function playGunSound() {
