@@ -187,11 +187,11 @@
    
    const soundBuffers = {};
    const SOUND_FILES = {
-     gunshot: 'dependencies/gun_shot.mp3',
-     explosion: 'dependencies/explosion.mp3',
-     rain: 'dependencies/rain.wav',
-     car: 'dependencies/car_sound.wav',
-     zombie: 'dependencies/zombie.wav'
+     gunshot: 'gun_shot.mp3',
+     explosion: 'explosion.mp3',
+     rain: 'rain.wav',
+     car: 'car_sound.wav',
+     zombie: 'zombie.wav'
    };
    for (const key in SOUND_FILES) {
      fetch(SOUND_FILES[key]).then(r => r.arrayBuffer()).then(d => audioContext.decodeAudioData(d))
