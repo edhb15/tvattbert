@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Tvättbert</title>
+  <title>Tvättbert 2.0</title>
   <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { margin: 0; overflow: hidden; background: #000; }
+    body { margin: 0; overflow: hidden; background: #000; cursor: default; }
     canvas { display: block; }
 
     /* ── START SCREEN ─────────────────────────────────────────────────── */
@@ -16,22 +16,15 @@
       background: #0a0a0a;
       overflow: hidden;
     }
-
-    /* Scanlines overlay */
     #startScreen::before {
       content: '';
       position: absolute; inset: 0; z-index: 1;
       background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 3px,
-        rgba(0,0,0,0.18) 3px,
-        rgba(0,0,0,0.18) 4px
+        0deg, transparent, transparent 3px,
+        rgba(0,0,0,0.18) 3px, rgba(0,0,0,0.18) 4px
       );
       pointer-events: none;
     }
-
-    /* Blood drip deco at top */
     #startScreen::after {
       content: '';
       position: absolute; top: 0; left: 0; right: 0; height: 8px;
@@ -39,416 +32,406 @@
       box-shadow: 0 0 30px 6px #ff0000aa;
       z-index: 2;
     }
-
     .start-inner {
       position: relative; z-index: 3;
       display: flex; flex-direction: column; align-items: center;
-      gap: 0;
-      width: 100%; max-width: 900px;
-      padding: 0 24px;
+      gap: 0; width: 100%; max-width: 980px; padding: 0 24px;
+      max-height: 94vh; overflow-y: auto;
     }
-
+    .start-inner::-webkit-scrollbar { width: 0; }
     .game-subtitle {
-      font-family: 'Share Tech Mono', monospace;
-      color: #555;
-      font-size: 12px;
-      letter-spacing: 6px;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      animation: flicker 4s infinite;
+      font-family: 'Share Tech Mono', monospace; color: #555;
+      font-size: 12px; letter-spacing: 6px; text-transform: uppercase;
+      margin-bottom: 6px; animation: flicker 4s infinite;
     }
-
     .game-title {
       font-family: 'Creepster', cursive;
-      font-size: clamp(64px, 10vw, 120px);
-      color: #e8e8e8;
-      letter-spacing: 4px;
-      line-height: 1;
-      text-shadow:
-        0 0 20px rgba(200,0,0,0.8),
-        0 0 60px rgba(200,0,0,0.3),
-        4px 4px 0 #660000;
+      font-size: clamp(52px, 9vw, 104px);
+      color: #e8e8e8; letter-spacing: 4px; line-height: 1;
+      text-shadow: 0 0 20px rgba(200,0,0,0.8), 0 0 60px rgba(200,0,0,0.3), 4px 4px 0 #660000;
       animation: titlePulse 3s ease-in-out infinite;
-      margin-bottom: 4px;
+      margin-bottom: 4px; text-align: center;
     }
-
+    .game-title .v2 { color: #ff2222; font-size: 0.5em; vertical-align: super; }
     .game-tagline {
-      font-family: 'Share Tech Mono', monospace;
-      color: #3a3a3a;
-      font-size: 11px;
-      letter-spacing: 3px;
-      margin-bottom: 36px;
+      font-family: 'Share Tech Mono', monospace; color: #3a3a3a;
+      font-size: 11px; letter-spacing: 3px; margin-bottom: 28px;
     }
-
     @keyframes titlePulse {
       0%, 100% { text-shadow: 0 0 20px rgba(200,0,0,0.8), 0 0 60px rgba(200,0,0,0.3), 4px 4px 0 #660000; }
       50% { text-shadow: 0 0 40px rgba(255,0,0,1), 0 0 100px rgba(200,0,0,0.5), 4px 4px 0 #880000; }
     }
-
     @keyframes flicker {
       0%,100% { opacity: 1; }
       92% { opacity: 1; } 93% { opacity: 0.2; } 94% { opacity: 1; }
       96% { opacity: 0.5; } 97% { opacity: 1; }
     }
-
     .start-layout {
-      display: flex;
-      gap: 32px;
-      width: 100%;
-      align-items: flex-start;
-      justify-content: center;
+      display: flex; gap: 28px; width: 100%;
+      align-items: flex-start; justify-content: center; flex-wrap: wrap;
     }
-
-    /* ── Name + Play panel ── */
     .play-panel {
-      display: flex; flex-direction: column; align-items: center; gap: 14px;
-      min-width: 240px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      min-width: 240px; max-width: 260px;
     }
-
     .controls-hint {
-      font-family: 'Share Tech Mono', monospace;
-      color: #444;
-      font-size: 11px;
-      line-height: 1.8;
-      text-align: center;
-      border: 1px solid #222;
-      padding: 12px 16px;
-      border-radius: 4px;
-      background: rgba(255,255,255,0.02);
-      width: 100%;
+      font-family: 'Share Tech Mono', monospace; color: #444;
+      font-size: 10px; line-height: 1.7; text-align: left;
+      border: 1px solid #222; padding: 10px 14px; border-radius: 4px;
+      background: rgba(255,255,255,0.02); width: 100%;
+      display: grid; grid-template-columns: auto auto; gap: 2px 10px;
     }
     .controls-hint span { color: #888; }
-
     .name-label {
-      font-family: 'Share Tech Mono', monospace;
-      color: #888;
-      font-size: 11px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
+      font-family: 'Share Tech Mono', monospace; color: #888;
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
       align-self: flex-start;
     }
-
     #playerNameInput {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid #cc0000;
-      color: #e8e8e8;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 22px;
-      letter-spacing: 2px;
-      padding: 6px 0;
-      outline: none;
-      text-align: center;
-      caret-color: #ff0000;
-      transition: border-color 0.2s;
+      width: 100%; background: transparent; border: none;
+      border-bottom: 2px solid #cc0000; color: #e8e8e8;
+      font-family: 'Share Tech Mono', monospace; font-size: 22px;
+      letter-spacing: 2px; padding: 6px 0; outline: none;
+      text-align: center; caret-color: #ff0000; transition: border-color 0.2s;
     }
     #playerNameInput::placeholder { color: #333; }
     #playerNameInput:focus { border-color: #ff2222; }
-
     #playBtn {
-      margin-top: 8px;
-      width: 100%;
-      padding: 14px 0;
-      background: transparent;
-      border: 2px solid #cc0000;
-      color: #ff2222;
-      font-family: 'Creepster', cursive;
-      font-size: 32px;
-      letter-spacing: 4px;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      transition: all 0.15s;
-      text-shadow: 0 0 12px rgba(255,0,0,0.6);
+      margin-top: 4px; width: 100%; padding: 12px 0;
+      background: transparent; border: 2px solid #cc0000; color: #ff2222;
+      font-family: 'Creepster', cursive; font-size: 28px; letter-spacing: 4px;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: all 0.15s; text-shadow: 0 0 12px rgba(255,0,0,0.6);
       border-radius: 3px;
     }
     #playBtn::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: #cc0000;
-      transform: translateX(-100%);
-      transition: transform 0.2s ease;
+      content: ''; position: absolute; inset: 0; background: #cc0000;
+      transform: translateX(-100%); transition: transform 0.2s ease;
     }
     #playBtn:hover::before { transform: translateX(0); }
     #playBtn span { position: relative; z-index: 1; }
     #playBtn:hover { color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.8); }
     #playBtn:active { transform: scale(0.97); }
 
-    /* ── Leaderboard panel ── */
-    .leaderboard-panel {
-      min-width: 300px;
-      flex: 1;
-      max-width: 420px;
+    .diff-row { display: flex; gap: 6px; width: 100%; }
+    .diff-btn {
+      flex: 1; padding: 7px 0; background: rgba(255,255,255,0.03);
+      border: 1px solid #333; color: #777;
+      font-family: 'Share Tech Mono', monospace; font-size: 10px;
+      letter-spacing: 1px; cursor: pointer; border-radius: 3px;
+      transition: all 0.15s;
     }
+    .diff-btn:hover { border-color: #a00; color: #ccc; }
+    .diff-btn.active { border-color: #ff2222; color: #ff2222; background: rgba(200,0,0,0.08); }
 
+    .leaderboard-panel { min-width: 280px; flex: 1; max-width: 400px; }
     .lb-title {
-      font-family: 'Share Tech Mono', monospace;
-      color: #cc0000;
-      font-size: 11px;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-      display: flex; align-items: center; gap: 10px;
+      font-family: 'Share Tech Mono', monospace; color: #cc0000;
+      font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
     }
-    .lb-title::before, .lb-title::after {
-      content: ''; flex: 1; height: 1px; background: #2a0000;
-    }
-
-    .lb-list {
-      display: flex; flex-direction: column; gap: 3px;
-      max-height: 320px;
-      overflow-y: auto;
-    }
+    .lb-title::before, .lb-title::after { content: ''; flex: 1; height: 1px; background: #2a0000; }
+    .lb-list { display: flex; flex-direction: column; gap: 3px; max-height: 240px; overflow-y: auto; }
     .lb-list::-webkit-scrollbar { width: 4px; }
     .lb-list::-webkit-scrollbar-track { background: transparent; }
     .lb-list::-webkit-scrollbar-thumb { background: #330000; border-radius: 2px; }
-
     .lb-row {
-      display: flex; align-items: center; gap: 10px;
-      padding: 7px 10px;
-      background: rgba(255,255,255,0.02);
-      border-left: 2px solid transparent;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 13px;
-      transition: background 0.2s;
-      animation: rowIn 0.3s ease both;
+      display: flex; align-items: center; gap: 10px; padding: 7px 10px;
+      background: rgba(255,255,255,0.02); border-left: 2px solid transparent;
+      font-family: 'Share Tech Mono', monospace; font-size: 13px;
+      transition: background 0.2s; animation: rowIn 0.3s ease both;
     }
     .lb-row:hover { background: rgba(200,0,0,0.07); }
     .lb-row.top1 { border-left-color: #ffd700; background: rgba(255,215,0,0.05); }
     .lb-row.top2 { border-left-color: #aaaaaa; }
     .lb-row.top3 { border-left-color: #cd7f32; }
-    .lb-row.new-score { border-left-color: #00ff88; background: rgba(0,255,136,0.07) !important;
-      animation: newScorePulse 1s ease 3; }
-
-    @keyframes newScorePulse {
-      0%,100% { background: rgba(0,255,136,0.07); }
-      50% { background: rgba(0,255,136,0.18); }
-    }
-    @keyframes rowIn {
-      from { opacity: 0; transform: translateX(-10px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    .lb-rank {
-      color: #444; width: 24px; text-align: right; flex-shrink: 0;
-      font-size: 11px;
-    }
+    .lb-row.new-score { border-left-color: #00ff88; background: rgba(0,255,136,0.07) !important; animation: newScorePulse 1s ease 3; }
+    @keyframes newScorePulse { 0%,100% { background: rgba(0,255,136,0.07); } 50% { background: rgba(0,255,136,0.18); } }
+    @keyframes rowIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    .lb-rank { color: #444; width: 22px; text-align: right; flex-shrink: 0; font-size: 11px; }
     .lb-row.top1 .lb-rank { color: #ffd700; font-size: 14px; }
     .lb-row.top2 .lb-rank { color: #aaa; }
     .lb-row.top3 .lb-rank { color: #cd7f32; }
-
     .lb-name { color: #cccccc; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lb-score { color: #ff4444; font-size: 15px; flex-shrink: 0; }
     .lb-date { color: #333; font-size: 10px; flex-shrink: 0; }
-
-    .lb-empty {
-      font-family: 'Share Tech Mono', monospace;
-      color: #333;
-      font-size: 12px;
-      text-align: center;
-      padding: 30px 0;
-      letter-spacing: 2px;
-    }
-
-    .lb-loading {
-      font-family: 'Share Tech Mono', monospace;
-      color: #333; font-size: 12px; text-align: center; padding: 20px 0;
-      animation: flicker 1s infinite;
-    }
+    .lb-empty { font-family: 'Share Tech Mono', monospace; color: #333; font-size: 12px; text-align: center; padding: 26px 0; letter-spacing: 2px; }
+    .lb-loading { font-family: 'Share Tech Mono', monospace; color: #333; font-size: 12px; text-align: center; padding: 18px 0; animation: flicker 1s infinite; }
 
     /* ── GAME OVER SCREEN ─────────────────────────────────────────────── */
     #gameOverScreen {
-      position: fixed; inset: 0; z-index: 200;
-      display: none;
+      position: fixed; inset: 0; z-index: 200; display: none;
       flex-direction: column; align-items: center; justify-content: center;
-      background: rgba(0,0,0,0.92);
-      backdrop-filter: blur(4px);
+      background: rgba(0,0,0,0.92); backdrop-filter: blur(4px);
     }
-
-    .go-inner {
-      display: flex; flex-direction: column; align-items: center; gap: 16px;
-      max-width: 480px; width: 100%; padding: 0 24px;
-    }
-
+    .go-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 480px; width: 100%; padding: 0 24px; max-height: 94vh; overflow-y: auto; }
+    .go-inner::-webkit-scrollbar { width: 0; }
     .go-title {
-      font-family: 'Creepster', cursive;
-      font-size: 72px;
-      color: #cc0000;
-      letter-spacing: 4px;
-      text-shadow: 0 0 40px rgba(255,0,0,0.6), 4px 4px 0 #440000;
+      font-family: 'Creepster', cursive; font-size: 64px; color: #cc0000;
+      letter-spacing: 4px; text-shadow: 0 0 40px rgba(255,0,0,0.6), 4px 4px 0 #440000;
       animation: titlePulse 2s ease-in-out infinite;
     }
-
-    .go-score {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 14px;
-      color: #666;
-      letter-spacing: 3px;
+    .go-score { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #666; letter-spacing: 3px; text-align: center; }
+    .go-score span { font-size: 38px; color: #ff4444; display: block; margin-top: 4px; }
+    .go-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      width: 100%; font-family: 'Share Tech Mono', monospace;
     }
-    .go-score span {
-      font-size: 42px;
-      color: #ff4444;
-      display: block;
-      margin-top: 4px;
-    }
-
+    .go-stat { text-align: center; background: rgba(255,255,255,0.02); border: 1px solid #222; border-radius: 4px; padding: 8px 4px; }
+    .go-stat-val { color: #ddd; font-size: 18px; display: block; }
+    .go-stat-lbl { color: #555; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
     .go-new-record {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 12px;
-      letter-spacing: 4px;
-      color: #00ff88;
-      text-transform: uppercase;
-      padding: 6px 16px;
-      border: 1px solid #00ff88;
-      border-radius: 2px;
-      background: rgba(0,255,136,0.06);
+      font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 4px;
+      color: #00ff88; text-transform: uppercase; padding: 6px 16px;
+      border: 1px solid #00ff88; border-radius: 2px; background: rgba(0,255,136,0.06);
       display: none;
     }
-
-    .go-lb {
-      width: 100%;
-      margin-top: 4px;
-    }
-
+    .go-lb { width: 100%; margin-top: 2px; }
     #replayBtn {
-      margin-top: 4px;
-      padding: 12px 40px;
-      background: transparent;
-      border: 2px solid #cc0000;
-      color: #ff2222;
-      font-family: 'Creepster', cursive;
-      font-size: 28px;
-      letter-spacing: 3px;
-      cursor: pointer;
-      transition: all 0.15s;
-      text-shadow: 0 0 10px rgba(255,0,0,0.4);
-      border-radius: 3px;
+      margin-top: 2px; padding: 11px 36px; background: transparent;
+      border: 2px solid #cc0000; color: #ff2222; font-family: 'Creepster', cursive;
+      font-size: 26px; letter-spacing: 3px; cursor: pointer; transition: all 0.15s;
+      text-shadow: 0 0 10px rgba(255,0,0,0.4); border-radius: 3px;
       position: relative; overflow: hidden;
     }
-    #replayBtn::before {
-      content: ''; position: absolute; inset: 0;
-      background: #cc0000;
-      transform: translateX(-100%);
-      transition: transform 0.2s ease;
-    }
+    #replayBtn::before { content: ''; position: absolute; inset: 0; background: #cc0000; transform: translateX(-100%); transition: transform 0.2s ease; }
     #replayBtn:hover::before { transform: translateX(0); }
     #replayBtn span { position: relative; z-index: 1; }
     #replayBtn:hover { color: #fff; }
 
+    /* ── PAUSE SCREEN ─────────────────────────────────────────────────── */
+    #pauseScreen {
+      position: fixed; inset: 0; z-index: 190; display: none;
+      align-items: center; justify-content: center; background: rgba(0,0,0,0.75);
+    }
+    .pause-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .pause-title {
+      font-family: 'Creepster', cursive; font-size: 48px; color: #e8e8e8;
+      letter-spacing: 4px; text-shadow: 0 0 20px rgba(200,0,0,0.6);
+    }
+    .pause-hint { font-family: 'Share Tech Mono', monospace; color: #666; font-size: 12px; letter-spacing: 2px; }
+
     /* ── IN-GAME HUD ──────────────────────────────────────────────────── */
-    #info {
-      position: absolute; top: 10px; left: 10px;
-      color: white; font-family: 'Share Tech Mono', monospace; font-size: 11px;
-      background: rgba(0,0,0,0.5); padding: 8px 12px; border-radius: 4px;
-      letter-spacing: 1px; color: #666;
-      display: none;
-    }
-    #barsContainer {
-      position: absolute; bottom: 20px; left: 20px;
-      display: none; flex-direction: column; gap: 6px;
-    }
-    .barRow { display: flex; align-items: center; gap: 8px; }
-    .barLabel {
-      color: white; font-family: 'Share Tech Mono', monospace;
-      font-size: 12px; width: 90px;
-      text-shadow: 1px 1px 2px black;
-    }
-    .barOuter {
-      width: 200px; height: 16px;
-      background: rgba(0,0,0,0.5);
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 2px; overflow: hidden;
-    }
-    #healthBar { height: 100%; width: 100%; background: limegreen; transition: width 0.1s; }
-    #shieldBarOuter {
-      width: 200px; height: 16px;
-      background: rgba(0,0,0,0.5); border: 1px solid #88ccff;
-      border-radius: 2px; overflow: hidden; display: none;
-    }
-    #shieldBar { height: 100%; width: 100%; background: #44aaff; transition: width 0.1s; }
-    #crosshair {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      color: rgba(255,255,255,0.7); font-size: 18px; pointer-events: none;
-      display: none;
-    }
-    #score {
-      position: absolute; top: 10px; right: 10px;
-      color: white; font-family: 'Share Tech Mono', monospace;
-      background: rgba(0,0,0,0.5); padding: 8px 14px; border-radius: 4px;
-      font-size: 14px; letter-spacing: 2px;
-      display: none;
-    }
-    #hitmarker {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      color: white; font-size: 28px; opacity: 0; pointer-events: none;
-    }
-    #grenadeUI {
-      position: absolute; bottom: 100px; left: 20px;
-      color: white; font-family: 'Share Tech Mono', monospace; font-size: 12px;
-      background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 4px;
-      letter-spacing: 1px; display: none;
-    }
     #vignette {
-      position: absolute; inset: 0; pointer-events: none;
+      position: absolute; inset: 0; pointer-events: none; z-index: 5;
       background: radial-gradient(ellipse at center, transparent 40%, rgba(180,0,0,var(--vignette-alpha, 0)) 100%);
       transition: background 0.3s;
     }
+    #nightOverlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background: rgba(5,5,20,0); transition: background 2s linear;
+    }
+    #hitmarker {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      color: white; font-size: 26px; opacity: 0; pointer-events: none; z-index: 6;
+      text-shadow: 0 0 4px black;
+    }
+    #hitmarker.headshot { color: #ffcc00; font-size: 32px; text-shadow: 0 0 8px #ff6600; }
     #potionPickup {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -80px);
-      color: #44ccff; font-family: 'Share Tech Mono', monospace;
-      font-size: 16px; font-weight: bold; opacity: 0; pointer-events: none;
-      text-shadow: 0 0 8px #0088ff; letter-spacing: 2px;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -80px);
+      color: #44ccff; font-family: 'Share Tech Mono', monospace; font-size: 16px;
+      font-weight: bold; opacity: 0; pointer-events: none;
+      text-shadow: 0 0 8px #0088ff; letter-spacing: 2px; z-index: 6; text-align: center;
     }
+
+    #crosshair {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      color: rgba(255,255,255,0.7); font-size: 18px; pointer-events: none; display: none; z-index: 6;
+    }
+
+    #barsContainer { position: absolute; bottom: 20px; left: 20px; display: none; flex-direction: column; gap: 5px; z-index: 6; }
+    .barRow { display: flex; align-items: center; gap: 8px; }
+    .barLabel { color: white; font-family: 'Share Tech Mono', monospace; font-size: 11px; width: 90px; text-shadow: 1px 1px 2px black; }
+    .barOuter { width: 190px; height: 14px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); border-radius: 2px; overflow: hidden; }
+    #healthBar { height: 100%; width: 100%; background: limegreen; transition: width 0.1s; }
+    #shieldBarOuter { width: 190px; height: 14px; background: rgba(0,0,0,0.5); border: 1px solid #88ccff; border-radius: 2px; overflow: hidden; display: none; }
+    #shieldBar { height: 100%; width: 100%; background: #44aaff; transition: width 0.1s; }
+    #staminaBarOuter { width: 190px; height: 8px; background: rgba(0,0,0,0.5); border: 1px solid #ffcc44; border-radius: 2px; overflow: hidden; }
+    #staminaBar { height: 100%; width: 100%; background: #ffbb33; transition: width 0.1s; }
+
+    #xpBarWrap { position: absolute; bottom: 0; left: 0; right: 0; height: 6px; background: rgba(0,0,0,0.5); z-index: 6; display: none; }
+    #xpBar { height: 100%; width: 0%; background: linear-gradient(90deg, #661111, #ff2222); transition: width 0.3s; }
+    #levelBadge {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      font-family: 'Share Tech Mono', monospace; color: #ff6666; font-size: 11px;
+      letter-spacing: 2px; text-shadow: 1px 1px 2px black; display: none; z-index: 6;
+    }
+
+    #score {
+      position: absolute; top: 10px; right: 10px; color: white;
+      font-family: 'Share Tech Mono', monospace; background: rgba(0,0,0,0.5);
+      padding: 8px 14px; border-radius: 4px; font-size: 14px; letter-spacing: 2px;
+      display: none; z-index: 6; text-align: right;
+    }
+    #comboDisplay { color: #ffaa00; font-size: 11px; letter-spacing: 1px; margin-top: 3px; opacity: 0; transition: opacity 0.2s; }
+
+    #weaponHud {
+      position: absolute; bottom: 20px; right: 20px; display: none;
+      flex-direction: column; align-items: flex-end; gap: 4px; z-index: 6;
+    }
+    #weaponName {
+      font-family: 'Creepster', cursive; color: #ddd; font-size: 24px;
+      letter-spacing: 2px; text-shadow: 0 0 8px rgba(200,0,0,0.5);
+    }
+    #ammoCounter {
+      font-family: 'Share Tech Mono', monospace; color: #ff4444; font-size: 26px;
+      letter-spacing: 1px; text-shadow: 1px 1px 3px black;
+    }
+    #ammoCounter .reserve { color: #663333; font-size: 15px; }
+    #ammoReloading { font-family: 'Share Tech Mono', monospace; color: #ffaa00; font-size: 11px; letter-spacing: 2px; animation: flicker 0.6s infinite; display: none; }
+    #weaponSlots { display: flex; gap: 4px; margin-top: 2px; }
+    .weaponSlot {
+      width: 26px; height: 20px; border: 1px solid #444; border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Share Tech Mono', monospace; font-size: 9px; color: #555;
+      background: rgba(0,0,0,0.4);
+    }
+    .weaponSlot.active { border-color: #ff2222; color: #ff6666; background: rgba(150,0,0,0.2); }
+    .weaponSlot.locked { opacity: 0.25; }
+
+    #interactPrompt {
+      position: absolute; top: 58%; left: 50%; transform: translate(-50%, 0);
+      font-family: 'Share Tech Mono', monospace; color: #eee; font-size: 13px;
+      background: rgba(0,0,0,0.6); padding: 6px 14px; border-radius: 4px;
+      border: 1px solid #444; letter-spacing: 1px; display: none; z-index: 6;
+      pointer-events: none;
+    }
+    #interactPrompt span { color: #ff4444; font-weight: bold; }
+
+    #objectiveBox {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      font-family: 'Share Tech Mono', monospace; color: #ccc; font-size: 12px;
+      background: rgba(0,0,0,0.55); border: 1px solid #330000; border-left: 3px solid #cc0000;
+      padding: 8px 16px; border-radius: 3px; letter-spacing: 1px; display: none; z-index: 6;
+      text-align: center; max-width: 460px;
+    }
+    #objectiveBox .obj-label { color: #ff4444; font-size: 10px; letter-spacing: 2px; margin-bottom: 2px; }
+
+    #killFeed {
+      position: absolute; top: 70px; right: 10px; display: flex; flex-direction: column;
+      gap: 3px; align-items: flex-end; z-index: 6; pointer-events: none;
+    }
+    .killFeedItem {
+      font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #999;
+      background: rgba(0,0,0,0.45); padding: 3px 9px; border-radius: 3px;
+      opacity: 0; animation: killFeedIn 3.2s ease forwards; letter-spacing: 0.5px;
+    }
+    @keyframes killFeedIn { 0% { opacity: 0; transform: translateX(10px); } 8% { opacity: 1; transform: translateX(0); } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+    #comboBanner {
+      position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+      font-family: 'Creepster', cursive; color: #ffaa00; font-size: 40px; letter-spacing: 2px;
+      text-shadow: 0 0 16px rgba(255,120,0,0.7); opacity: 0; pointer-events: none; z-index: 7;
+      text-align: center;
+    }
+    #comboBanner.show { animation: comboPop 0.9s ease; }
+    @keyframes comboPop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(0.6); } 20% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); } 30% { transform: translate(-50%,-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1); } }
+
+    #alertBanner {
+      position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+      font-family: 'Creepster', cursive; color: #ff2222; font-size: 46px; letter-spacing: 6px;
+      text-shadow: 0 0 24px rgba(255,0,0,0.9); opacity: 0; pointer-events: none; z-index: 8; text-align: center;
+    }
+    #alertBanner .sub { display: block; font-family: 'Share Tech Mono', monospace; font-size: 14px; color: #ccc; letter-spacing: 3px; margin-top: 4px; text-shadow: none; }
+    #alertBanner.show { animation: alertPop 3s ease; }
+    @keyframes alertPop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(0.7); } 12% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); } 20% { transform: translate(-50%,-50%) scale(1); } 82% { opacity: 1; } 100% { opacity: 0; } }
+
+    #bossBarWrap {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      width: 400px; display: none; flex-direction: column; align-items: center; gap: 3px; z-index: 6;
+    }
+    #bossName { font-family: 'Creepster', cursive; color: #ff3333; font-size: 20px; letter-spacing: 3px; text-shadow: 0 0 10px rgba(255,0,0,0.6); }
+    #bossBarOuter { width: 100%; height: 14px; background: rgba(0,0,0,0.6); border: 1px solid #660000; border-radius: 2px; overflow: hidden; }
+    #bossBar { height: 100%; width: 100%; background: linear-gradient(90deg,#8b0000,#ff2222); transition: width 0.2s; }
+
+    #grenadeUI {
+      position: absolute; bottom: 100px; left: 20px; color: white;
+      font-family: 'Share Tech Mono', monospace; font-size: 11px;
+      background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 4px;
+      letter-spacing: 1px; display: none; z-index: 6;
+    }
+
     #minimapWrap {
-      position: absolute; bottom: 20px; right: 20px;
-      width: 180px; height: 180px;
-      border-radius: 6px; border: 1px solid rgba(255,255,255,0.3);
-      overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.6);
-      display: none;
+      position: absolute; bottom: 20px; right: 200px; width: 170px; height: 170px;
+      border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); overflow: hidden;
+      box-shadow: 0 0 10px rgba(0,0,0,0.6); display: none; z-index: 6;
     }
-    #minimap { width: 180px; height: 180px; display: block; }
+    #minimap { width: 170px; height: 170px; display: block; }
     #minimapLabel {
-      position: absolute; top: 4px; left: 0; right: 0;
-      text-align: center; color: rgba(255,255,255,0.5);
-      font-family: 'Share Tech Mono', monospace; font-size: 9px;
-      letter-spacing: 2px; pointer-events: none;
+      position: absolute; top: 4px; left: 0; right: 0; text-align: center;
+      color: rgba(255,255,255,0.5); font-family: 'Share Tech Mono', monospace;
+      font-size: 9px; letter-spacing: 2px; pointer-events: none;
     }
 
     #playerTag {
-      position: absolute; top: 10px; left: 50%;
-      transform: translateX(-50%);
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 12px; color: rgba(255,255,255,0.4);
-      letter-spacing: 2px; pointer-events: none;
-      display: none;
+      position: absolute; top: 10px; left: 20px;
+      font-family: 'Share Tech Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.4);
+      letter-spacing: 2px; pointer-events: none; display: none; z-index: 6;
     }
+
+    #dayNightTag {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      font-family: 'Share Tech Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.35);
+      letter-spacing: 2px; pointer-events: none; display: none; z-index: 6;
+      top: 40px;
+    }
+
+    #loadingScreen {
+      position: fixed; inset: 0; z-index: 300; background: #050505;
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    }
+    #loadingScreen .lt {
+      font-family: 'Creepster', cursive; color: #a00; font-size: 30px; letter-spacing: 3px;
+      animation: flicker 2s infinite;
+    }
+    #loadingBar { width: 280px; height: 4px; background: #222; border-radius: 2px; overflow: hidden; }
+    #loadingBarFill { height: 100%; width: 0%; background: #cc0000; transition: width 0.2s; }
+
+    .tvb-btn-secondary {
+      font-family: 'Share Tech Mono', monospace; color: #666; font-size: 10px;
+      letter-spacing: 2px; background: transparent; border: 1px solid #333;
+      padding: 6px 14px; border-radius: 3px; cursor: pointer; transition: all 0.15s;
+    }
+    .tvb-btn-secondary:hover { color: #ccc; border-color: #666; }
   </style>
 </head>
 <body>
+
+<!-- ── LOADING SCREEN ────────────────────────────────────────────────────── -->
+<div id="loadingScreen">
+  <div class="lt">BUILDING THE CITY...</div>
+  <div id="loadingBar"><div id="loadingBarFill"></div></div>
+</div>
 
 <!-- ── START SCREEN ──────────────────────────────────────────────────────── -->
 <div id="startScreen">
   <div class="start-inner">
     <div class="game-subtitle">☠ SURVIVE OR DIE ☠</div>
-    <div class="game-title">Tvättbert</div>
-    <div class="game-tagline">// ZOMBIE SURVIVAL // v1.0 //</div>
+    <div class="game-title">Tvättbert<span class="v2"> 2.0</span></div>
+    <div class="game-tagline">// ZOMBIE SURVIVAL //</div>
 
     <div class="start-layout">
-
       <div class="play-panel">
         <div class="controls-hint">
-          <span>W A S D</span> — MOVE<br>
-          <span>MOUSE</span> — AIM<br>
-          <span>CLICK</span> — SHOOT<br>
-          <span>SPACE</span> — JUMP<br>
-          <span>G</span> — GRENADE
+          <span>WASD</span><div>MOVE</div>
+          <span>MOUSE</span><div>AIM</div>
+          <span>CLICK</span><div>SHOOT</div>
+          <span>R</span><div>RELOAD</div>
+          <span>SHIFT</span><div>SPRINT</div>
+          <span>CTRL</span><div>CROUCH</div>
+          <span>SPACE</span><div>JUMP</div>
+          <span>G</span><div>GRENADE</div>
+          <span>1-4</span><div>WEAPONS</div>
+          <span>E</span><div>INTERACT</div>
+          <span>ESC</span><div>PAUSE</div>
         </div>
         <div class="name-label">// YOUR NAME</div>
         <input id="playerNameInput" type="text" maxlength="16" placeholder="ENTER NAME" autocomplete="off" spellcheck="false" />
+        <div class="diff-row">
+          <button class="diff-btn" data-diff="easy">EASY</button>
+          <button class="diff-btn active" data-diff="normal">NORMAL</button>
+          <button class="diff-btn" data-diff="hard">HARD</button>
+        </div>
         <button id="playBtn"><span>▶ PLAY</span></button>
       </div>
 
@@ -458,8 +441,15 @@
           <div class="lb-loading">LOADING...</div>
         </div>
       </div>
-
     </div>
+  </div>
+</div>
+
+<!-- ── PAUSE SCREEN ──────────────────────────────────────────────────────── -->
+<div id="pauseScreen">
+  <div class="pause-inner">
+    <div class="pause-title">PAUSED</div>
+    <div class="pause-hint">CLICK TO RESUME &nbsp;•&nbsp; ESC AGAIN TO QUIT TO MENU</div>
   </div>
 </div>
 
@@ -467,47 +457,73 @@
 <div id="gameOverScreen">
   <div class="go-inner">
     <div class="go-title">YOU DIED</div>
-    <div class="go-score">
-      FINAL SCORE
-      <span id="goScoreValue">0</span>
-    </div>
+    <div class="go-score">FINAL SCORE<span id="goScoreValue">0</span></div>
     <div class="go-new-record" id="goNewRecord">★ NEW HIGH SCORE ★</div>
+    <div class="go-stats">
+      <div class="go-stat"><span class="go-stat-val" id="goKills">0</span><span class="go-stat-lbl">Kills</span></div>
+      <div class="go-stat"><span class="go-stat-val" id="goHeadshots">0</span><span class="go-stat-lbl">Headshots</span></div>
+      <div class="go-stat"><span class="go-stat-val" id="goTime">0:00</span><span class="go-stat-lbl">Survived</span></div>
+      <div class="go-stat"><span class="go-stat-val" id="goLevel">1</span><span class="go-stat-lbl">Level</span></div>
+      <div class="go-stat"><span class="go-stat-val" id="goXP">0</span><span class="go-stat-lbl">XP Earned</span></div>
+      <div class="go-stat"><span class="go-stat-val" id="goBest">0</span><span class="go-stat-lbl">Best Score</span></div>
+    </div>
     <div class="go-lb leaderboard-panel">
       <div class="lb-title">HIGH SCORES</div>
       <div class="lb-list" id="goLbList"></div>
     </div>
     <button id="replayBtn"><span>↺ PLAY AGAIN</span></button>
+    <button class="tvb-btn-secondary" id="mainMenuBtn">MAIN MENU</button>
   </div>
 </div>
 
 <!-- ── HUD ───────────────────────────────────────────────────────────────── -->
-<div id="info">WASD move | Mouse look | SPACE jump | CLICK shoot | G grenade</div>
+<div id="nightOverlay"></div>
 <div id="vignette"></div>
 <div id="hitmarker">✕</div>
-<div id="potionPickup">+5 SHIELD  ✦  FULL HEAL</div>
+<div id="potionPickup"></div>
+<div id="crosshair">+</div>
 
 <div id="barsContainer">
-  <div class="barRow">
-    <span class="barLabel" id="shieldLabel" style="display:none; color:#88ccff;">Shield: 5/5</span>
-  </div>
-  <div class="barRow" id="shieldBarRow" style="display:none;">
-    <div id="shieldBarOuter" style="display:block;"><div id="shieldBar"></div></div>
-  </div>
-  <div class="barRow">
-    <span class="barLabel" id="healthLabel">HP: 10 / 10</span>
-  </div>
-  <div class="barRow">
-    <div class="barOuter"><div id="healthBar"></div></div>
+  <div class="barRow"><span class="barLabel" id="shieldLabel" style="display:none; color:#88ccff;">Shield: 5/5</span></div>
+  <div class="barRow" id="shieldBarRow" style="display:none;"><div id="shieldBarOuter" style="display:block;"><div id="shieldBar"></div></div></div>
+  <div class="barRow"><span class="barLabel" id="healthLabel">HP: 10 / 10</span></div>
+  <div class="barRow"><div class="barOuter"><div id="healthBar"></div></div></div>
+  <div class="barRow"><div id="staminaBarOuter"><div id="staminaBar"></div></div></div>
+</div>
+
+<div id="weaponHud">
+  <div id="weaponName">PISTOL</div>
+  <div id="ammoCounter">12<span class="reserve"> / 48</span></div>
+  <div id="ammoReloading">RELOADING...</div>
+  <div id="weaponSlots">
+    <div class="weaponSlot active" id="slot1">1</div>
+    <div class="weaponSlot locked" id="slot2">2</div>
+    <div class="weaponSlot locked" id="slot3">3</div>
+    <div class="weaponSlot locked" id="slot4">4</div>
   </div>
 </div>
 
-<div id="crosshair">+</div>
-<div id="score">Score: 0</div>
+<div id="score">Score: 0<div id="comboDisplay"></div></div>
+<div id="killFeed"></div>
+<div id="comboBanner"></div>
+<div id="alertBanner"></div>
 <div id="grenadeUI">[G] Grenade — Ready</div>
+<div id="interactPrompt"><span>[E]</span> <span id="interactLabel">INTERACT</span></div>
+<div id="objectiveBox"><div class="obj-label">OBJECTIVE</div><div id="objectiveText">—</div></div>
+
+<div id="bossBarWrap">
+  <div id="bossName">BOSS</div>
+  <div id="bossBarOuter"><div id="bossBar"></div></div>
+</div>
+
+<div id="xpBarWrap"><div id="xpBar"></div></div>
+<div id="levelBadge">LEVEL 1</div>
+
 <div id="playerTag"></div>
+<div id="dayNightTag"></div>
 
 <div id="minimapWrap">
-  <canvas id="minimap" width="180" height="180"></canvas>
+  <canvas id="minimap" width="170" height="170"></canvas>
   <div id="minimapLabel">MAP</div>
 </div>
 
@@ -520,735 +536,6 @@
 }
 </script>
 
-<script type="module">
-import * as THREE from 'three';
-import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
-
-// ── LEADERBOARD STORAGE ───────────────────────────────────────────────────
-const SCORES_KEY = 'tvattbert-scores-v1';
-const MAX_SCORES = 10;
-
-async function getScores() {
-  try {
-    const res = await fetch("https://tvattbert-backend.onrender.com/scores");
-    return await res.json();
-  } catch {
-    return [];
-  }
-}
-
-async function saveScore(name, score) {
-    let scores = await getScores();
-    const date = new Date().toLocaleDateString('sv-SE', { month: 'short', day: 'numeric' });
-    scores.push({ name: name.trim() || 'ANON', score });
-    scores.sort((a, b) => b.score - a.score);
-    scores = scores.slice(0, MAX_SCORES);
-    fetch("https://tvattbert-backend.onrender.com/scores", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    name: name.trim() || "ANON",
-    score: score
-  })
-  
-})
-.then(async response => {
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text);
-  }
-  return response.json();
-})
-}
-
-function isHighScore(score, scores) {
-  if (scores.length < MAX_SCORES) return true;
-  return scores.some(s => score > s.score);
-}
-
-const RANK_ICONS = ['👑', '②', '③'];
-
-function renderLbList(container, scores, highlightName, highlightScore) {
-  container.innerHTML = '';
-  if (!scores || scores.length === 0) {
-    container.innerHTML = '<div class="lb-empty">NO SCORES YET<br>BE THE FIRST</div>';
-    return;
-  }
-  scores.forEach((entry, i) => {
-    const row = document.createElement('div');
-    row.className = 'lb-row';
-    if (i === 0) row.classList.add('top1');
-    else if (i === 1) row.classList.add('top2');
-    else if (i === 2) row.classList.add('top3');
-    const isNew = highlightName && highlightScore !== undefined
-      && entry.name === (highlightName.trim() || 'ANON')
-      && entry.score === highlightScore
-      && i === scores.findIndex(s => s.name === (highlightName.trim()||'ANON') && s.score === highlightScore);
-    if (isNew) row.classList.add('new-score');
-
-    const rankEl = document.createElement('div');
-    rankEl.className = 'lb-rank';
-    rankEl.textContent = i < 3 ? RANK_ICONS[i] : (i + 1);
-
-    const nameEl = document.createElement('div');
-    nameEl.className = 'lb-name';
-    nameEl.textContent = entry.name;
-
-    const scoreEl = document.createElement('div');
-    scoreEl.className = 'lb-score';
-    scoreEl.textContent = entry.score;
-
-    const dateEl = document.createElement('div');
-    dateEl.className = 'lb-date';
-    dateEl.textContent = entry.date;
-
-    row.appendChild(rankEl);
-    row.appendChild(nameEl);
-    row.appendChild(scoreEl);
-    row.appendChild(dateEl);
-    container.appendChild(row);
-  });
-}
-
-// Load leaderboard on start screen
-(async () => {
-  const scores = await getScores();
-  renderLbList(document.getElementById('lbList'), scores);
-})();
-
-// ── GAME STATE ────────────────────────────────────────────────────────────
-let gameStarted = false;
-let playerName = 'PLAYER';
-
-// ── START SCREEN LOGIC ────────────────────────────────────────────────────
-const startScreen = document.getElementById('startScreen');
-const gameOverScreen = document.getElementById('gameOverScreen');
-const playBtn = document.getElementById('playBtn');
-const replayBtn = document.getElementById('replayBtn');
-const nameInput = document.getElementById('playerNameInput');
-
-function showHUD(visible) {
-  const ids = ['info','barsContainer','crosshair','score','grenadeUI','minimapWrap','playerTag'];
-  ids.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = visible ? (id === 'barsContainer' || id === 'minimapWrap' ? 'flex' : 'block') : 'none';
-  });
-  if (visible) {
-    document.getElementById('minimapWrap').style.display = 'block';
-    document.getElementById('barsContainer').style.display = 'flex';
-    const ptag = document.getElementById('playerTag');
-    ptag.textContent = '// ' + playerName.toUpperCase() + ' //';
-  }
-}
-
-function startGame() {
-  playerName = nameInput.value.trim() || 'ANON';
-  startScreen.style.display = 'none';
-  gameOverScreen.style.display = 'none';
-  showHUD(true);
-  gameStarted = true;
-  if (!animLoopRunning) { animLoopRunning = true; animate(); }
-  // Reset game state
-  resetGame();
-}
-
-playBtn.addEventListener('click', startGame);
-nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
-
-replayBtn.addEventListener('click', () => {
-  gameOverScreen.style.display = 'none';
-  startGame();
-});
-
-async function handleDeath() {
-  controls.unlock();
-  gameStarted = false;
-  showHUD(false);
-
-  // Save score
-  const finalScore = score;
-  const goScoreEl = document.getElementById('goScoreValue');
-  goScoreEl.textContent = finalScore;
-
-  const scoresBefore = await getScores();
-  const qualifies = isHighScore(finalScore, scoresBefore);
-  const newRecord = document.getElementById('goNewRecord');
-
-  let updatedScores = scoresBefore;
-  if (qualifies) {
-    newRecord.style.display = 'block';
-    updatedScores = await saveScore(playerName, finalScore);
-    // Also refresh start screen list
-    renderLbList(document.getElementById('lbList'), updatedScores, playerName, finalScore);
-  } else {
-    newRecord.style.display = 'none';
-  }
-  renderLbList(document.getElementById('goLbList'), updatedScores, qualifies ? playerName : null, qualifies ? finalScore : undefined);
-
-  gameOverScreen.style.display = 'flex';
-}
-
-// ── THREE.JS SETUP ────────────────────────────────────────────────────────
-let scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-
-let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
-let renderer = new THREE.WebGLRenderer();
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
-
-let controls = new PointerLockControls(camera, document.body);
-document.body.addEventListener('click', () => { if (gameStarted) controls.lock(); });
-scene.add(controls.getObject());
-controls.getObject().position.set(4, 4, 10);
-
-let gun = new THREE.Group();
-let gunBody = new THREE.Mesh(
-  new THREE.BoxGeometry(0.3, 0.2, 1),
-  new THREE.MeshStandardMaterial({ color: 0x222222 })
-);
-gunBody.position.set(0.3, -0.3, -0.8);
-gun.add(gunBody);
-let barrel = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.05, 0.05, 0.8, 8),
-  new THREE.MeshStandardMaterial({ color: 0x111111 })
-);
-barrel.rotation.x = Math.PI / 2;
-barrel.position.set(0.3, -0.3, -1.2);
-gun.add(barrel);
-camera.add(gun);
-scene.add(camera);
-
-// ── Health ────────────────────────────────────────────────────────────────
-let maxHealth = 10, health = 10, maxShield = 5, shield = 0;
-let healthBar = document.getElementById('healthBar');
-let healthLabel = document.getElementById('healthLabel');
-let shieldBar = document.getElementById('shieldBar');
-let shieldLabel = document.getElementById('shieldLabel');
-let shieldBarRow = document.getElementById('shieldBarRow');
-let vignette = document.getElementById('vignette');
-
-function updateHealthBar() {
-  let pct = health / maxHealth;
-  healthBar.style.width = (pct * 100) + '%';
-  healthBar.style.background = pct > 0.5 ? 'limegreen' : pct > 0.25 ? 'orange' : 'red';
-  healthLabel.textContent = 'HP: ' + health + ' / ' + maxHealth;
-  let alpha = ((1 - pct) * 0.85).toFixed(3);
-  vignette.style.setProperty('--vignette-alpha', alpha);
-  vignette.style.background = `radial-gradient(ellipse at center, transparent 40%, rgba(180,0,0,${alpha}) 100%)`;
-}
-
-function updateShieldBar() {
-  if (shield > 0) {
-    shieldLabel.style.display = 'block';
-    shieldBarRow.style.display = 'flex';
-    shieldBar.style.width = (shield / maxShield * 100) + '%';
-    shieldLabel.textContent = 'Shield: ' + shield + ' / ' + maxShield;
-  } else {
-    shieldLabel.style.display = 'none';
-    shieldBarRow.style.display = 'none';
-  }
-}
-
-function takeDamage(amount) {
-  for (let i = 0; i < amount; i++) {
-    if (shield > 0) { shield--; updateShieldBar(); }
-    else {
-      health--;
-      updateHealthBar();
-      damageEffect();
-      if (health <= 0) { handleDeath(); return; }
-    }
-  }
-}
-
-// ── Score ─────────────────────────────────────────────────────────────────
-let score = 0;
-let scoreDisplay = document.getElementById('score');
-let scoreInterval = null;
-function updateScore() { scoreDisplay.textContent = 'Score: ' + score; }
-
-let hitmarker = document.getElementById('hitmarker');
-function showHitmarker() {
-  hitmarker.style.opacity = 1;
-  setTimeout(() => hitmarker.style.opacity = 0, 100);
-}
-
-let potionPickupEl = document.getElementById('potionPickup');
-function showPotionPickup() {
-  potionPickupEl.style.opacity = 1;
-  potionPickupEl.style.transition = 'opacity 0.1s';
-  setTimeout(() => { potionPickupEl.style.transition = 'opacity 1s'; potionPickupEl.style.opacity = 0; }, 800);
-}
-
-// ── Physics / state ───────────────────────────────────────────────────────
-let velocityY = 0, gravity = -0.01, canJump = false;
-let canShoot = true, fireRate = 200;
-let currentSpeed = 0.1, spawnDelay = 5000, zombiesSpawned = 0, zombieSpeed = 0.02;
-
-// ── Audio ─────────────────────────────────────────────────────────────────
-const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-let gunBuffer, explosionBuffer;
-fetch('gun_shot.mp3').then(r=>r.arrayBuffer()).then(d=>audioContext.decodeAudioData(d)).then(b=>{gunBuffer=b;}).catch(()=>{});
-fetch('explosion.mp3').then(r=>r.arrayBuffer()).then(d=>audioContext.decodeAudioData(d)).then(b=>{explosionBuffer=b;}).catch(()=>{});
-document.addEventListener('click', () => { if (audioContext.state === 'suspended') audioContext.resume(); });
-
-function playGunSound() {
-  if (!gunBuffer) return;
-  const src = audioContext.createBufferSource(); src.buffer = gunBuffer;
-  src.playbackRate.value = 0.95 + Math.random() * 0.1;
-  const gain = audioContext.createGain(); gain.gain.value = 0.5;
-  src.connect(gain); gain.connect(audioContext.destination); src.start(0);
-}
-function playExplosionSound() {
-  if (!explosionBuffer) return;
-  const src = audioContext.createBufferSource(); src.buffer = explosionBuffer;
-  const gain = audioContext.createGain(); gain.gain.value = 1.0;
-  src.connect(gain); gain.connect(audioContext.destination); src.start(0);
-}
-
-// ── World ─────────────────────────────────────────────────────────────────
-let ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(200, 200),
-  new THREE.MeshStandardMaterial({ color: 0x228B22 })
-);
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-scene.add(new THREE.DirectionalLight(0xffffff, 1));
-scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-
-let houses = [];
-function createHouse(x, z, type) {
-  let group = new THREE.Group();
-  let height = 3, material;
-  let canvas = document.createElement('canvas'); canvas.width = 32; canvas.height = 32;
-  let ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#d8a070'; ctx.fillRect(0, 0, 32, 32);
-  ctx.fillStyle = '#c08050';
-  for (let y = 0; y < 32; y += 8) ctx.fillRect(0, y, 32, 2);
-  let wallTexture = new THREE.CanvasTexture(canvas);
-
-  if (type === 'skyscraper') {
-    height = 12;
-    let c2 = document.createElement('canvas'); c2.width = 64; c2.height = 64;
-    let cx = c2.getContext('2d');
-    cx.fillStyle = '#444'; cx.fillRect(0, 0, 64, 64);
-    cx.fillStyle = '#ffff99';
-    for (let xi = 5; xi < 64; xi += 16) for (let yi = 5; yi < 64; yi += 16) cx.fillRect(xi, yi, 8, 8);
-    let tex = new THREE.CanvasTexture(c2);
-    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 6);
-    material = new THREE.MeshStandardMaterial({ map: tex });
-  } else if (type === 'tall') {
-    height = 6; material = new THREE.MeshStandardMaterial({ map: wallTexture });
-  } else {
-    material = new THREE.MeshStandardMaterial({ map: wallTexture });
-  }
-
-  let base = new THREE.Mesh(new THREE.BoxGeometry(4, height, 4), material);
-  base.position.y = height / 2;
-  if (type !== 'skyscraper') {
-    let roof = new THREE.Mesh(new THREE.ConeGeometry(3.5, 2, 4), new THREE.MeshStandardMaterial({ color: 0x8b0000 }));
-    roof.position.y = height + 1; roof.rotation.y = Math.PI / 4;
-    group.add(roof);
-  }
-  group.add(base);
-  group.position.set(x, 0, z);
-  scene.add(group);
-  houses.push({ x, z, size: 3, type });
-}
-
-for (let i = -50; i < 50; i += 10)
-  for (let j = -50; j < 50; j += 10) {
-    let r = Math.random();
-    createHouse(i, j, r < 0.2 ? 'skyscraper' : r < 0.5 ? 'tall' : 'normal');
-  }
-
-// ── Potions ───────────────────────────────────────────────────────────────
-let potions = [];
-function createPotion(x, z) {
-  let group = new THREE.Group();
-  let bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.55, 10),
-    new THREE.MeshStandardMaterial({ color: 0x2288ff, transparent: true, opacity: 0.85, emissive: 0x1144aa, emissiveIntensity: 0.4 }));
-  bottle.position.y = 0.3; group.add(bottle);
-  let neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 0.22, 8),
-    new THREE.MeshStandardMaterial({ color: 0x3399ff, transparent: true, opacity: 0.9 }));
-  neck.position.y = 0.72; group.add(neck);
-  let cork = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.1, 8), new THREE.MeshStandardMaterial({ color: 0xcc9944 }));
-  cork.position.y = 0.88; group.add(cork);
-  let glow = new THREE.PointLight(0x2288ff, 3, 4); glow.position.y = 0.5; group.add(glow);
-  group.position.set(x, 0, z); group.spawnTime = Date.now();
-  scene.add(group); potions.push(group);
-}
-function spawnPotion() {
-  let attempts = 0, px, pz;
-  do { px = Math.random()*80-40; pz = Math.random()*80-40; attempts++; }
-  while (isInsideBuilding(px, pz) && attempts < 30);
-  createPotion(px, pz);
-}
-function isInsideBuilding(x, z) {
-  for (let h of houses) if (Math.abs(x-h.x) < h.size+1 && Math.abs(z-h.z) < h.size+1) return true;
-  return false;
-}
-
-// ── Zombies ───────────────────────────────────────────────────────────────
-let zombies = [];
-function createZombie(x, z) {
-  let zombie = new THREE.Group();
-  let body = new THREE.Mesh(new THREE.BoxGeometry(1,1.5,0.6), new THREE.MeshStandardMaterial({color:0x3a5f3a}));
-  body.position.y = 1; zombie.add(body);
-  let head = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8), new THREE.MeshStandardMaterial({color:0x88aa88}));
-  head.position.y = 2.1; zombie.add(head);
-  let eyeMat = new THREE.MeshBasicMaterial({color:0xff0000});
-  let eye1 = new THREE.Mesh(new THREE.BoxGeometry(0.1,0.1,0.1), eyeMat); eye1.position.set(-0.2,2.2,0.4);
-  let eye2 = new THREE.Mesh(new THREE.BoxGeometry(0.1,0.1,0.1), eyeMat); eye2.position.set(0.2,2.2,0.4);
-  zombie.add(eye1); zombie.add(eye2);
-  let armMat = new THREE.MeshStandardMaterial({color:0x556b2f});
-  let leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.3,1.2,0.3), armMat); leftArm.position.set(-0.8,1.2,0);
-  let rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.3,1.2,0.3), armMat); rightArm.position.set(0.8,1.2,0);
-  zombie.add(leftArm); zombie.add(rightArm);
-  zombie.position.set(x, 0, z);
-  zombie.health = 1;
-  zombie.shootCooldown = Math.floor(Math.random()*120)+60;
-  zombie.canShoot = true;
-  scene.add(zombie); zombies.push(zombie);
-}
-
-let spawnLoopTimeout = null;
-function spawnZombieLoop() {
-  if (!gameStarted) { spawnLoopTimeout = setTimeout(spawnZombieLoop, 1000); return; }
-  createZombie(Math.random()*80-40, Math.random()*80-40);
-  zombiesSpawned++;
-  if (zombiesSpawned % 5 === 0) {
-    spawnDelay -= 500; if (spawnDelay < 1000) spawnDelay = 1000;
-    zombieSpeed += 0.002;
-  }
-  spawnLoopTimeout = setTimeout(spawnZombieLoop, spawnDelay);
-}
-
-// ── Zombie projectiles ────────────────────────────────────────────────────
-let zombieBullets = [];
-function zombieShoot(zombie) {
-  let player = controls.getObject();
-  let bullet = new THREE.Mesh(new THREE.SphereGeometry(0.12,6,6), new THREE.MeshBasicMaterial({color:0xff4400}));
-  bullet.position.set(zombie.position.x, 2.1, zombie.position.z);
-  let dir = new THREE.Vector3(
-    player.position.x - zombie.position.x + (Math.random()-0.5)*1.5,
-    player.position.y - 2.1 + (Math.random()-0.5)*0.5,
-    player.position.z - zombie.position.z + (Math.random()-0.5)*1.5
-  ).normalize();
-  bullet.velocity = dir.multiplyScalar(0.35);
-  scene.add(bullet); zombieBullets.push(bullet);
-}
-
-// ── Player bullets ────────────────────────────────────────────────────────
-let bullets = [];
-document.addEventListener('mousedown', () => {
-  if (!controls.isLocked || !canShoot || !gameStarted) return;
-  playGunSound(); canShoot = false;
-  let bullet = new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8), new THREE.MeshBasicMaterial({color:0xffff00}));
-  bullet.position.copy(camera.position);
-  let direction = new THREE.Vector3(); camera.getWorldDirection(direction);
-  camera.rotation.x -= 0.03; setTimeout(() => camera.rotation.x += 0.03, 20);
-  bullet.velocity = direction.clone().multiplyScalar(0.7);
-  scene.add(bullet); bullets.push(bullet);
-  let flash = new THREE.PointLight(0xffaa00, 10, 100); flash.position.copy(camera.position);
-  scene.add(flash); setTimeout(() => scene.remove(flash), 50);
-  setTimeout(() => canShoot = true, fireRate);
-});
-
-// ── Grenades ─────────────────────────────────────────────────────────────
-let grenades = [], canThrowGrenade = true, grenadeCooldown = 3000;
-let grenadeUI = document.getElementById('grenadeUI');
-function updateGrenadeUI(ready, remaining) {
-  grenadeUI.textContent = ready ? '[G] Grenade — Ready' : '[G] Grenade — ' + remaining.toFixed(1) + 's';
-  grenadeUI.style.color = ready ? '#aaffaa' : '#ffaa55';
-}
-function throwGrenade() {
-  if (!controls.isLocked || !canThrowGrenade || !gameStarted) return;
-  canThrowGrenade = false; updateGrenadeUI(false, grenadeCooldown/1000);
-  let grenadeMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18,8,8), new THREE.MeshStandardMaterial({color:0x4a7c4a}));
-  grenadeMesh.position.copy(camera.position);
-  let dir = new THREE.Vector3(); camera.getWorldDirection(dir);
-  let throwVel = dir.clone().multiplyScalar(0.18); throwVel.y += 0.08;
-  grenadeMesh.velocity = throwVel; grenadeMesh.gravityVel = 0;
-  grenadeMesh.fuseTimer = 1000; grenadeMesh.thrown = Date.now();
-  scene.add(grenadeMesh); grenades.push(grenadeMesh);
-  let cooldownStart = Date.now();
-  let ticker = setInterval(() => {
-    let elapsed = Date.now() - cooldownStart;
-    let rem = Math.max(0, (grenadeCooldown - elapsed) / 1000);
-    if (rem <= 0) { clearInterval(ticker); canThrowGrenade = true; updateGrenadeUI(true, 0); }
-    else updateGrenadeUI(false, rem);
-  }, 50);
-}
-function explodeGrenade(grenade) {
-  const blastRadius = 6, pos = grenade.position;
-  playExplosionSound();
-  let boom = new THREE.PointLight(0xff6600, 30, blastRadius*3); boom.position.copy(pos); scene.add(boom);
-  setTimeout(() => scene.remove(boom), 200);
-  let glow2 = new THREE.PointLight(0xff9900, 8, blastRadius*5); glow2.position.copy(pos); scene.add(glow2);
-  setTimeout(() => scene.remove(glow2), 500);
-  for (let p = 0; p < 16; p++) {
-    let particle = new THREE.Mesh(new THREE.SphereGeometry(0.12,4,4),
-      new THREE.MeshBasicMaterial({color: Math.random()>0.5?0xff6600:0xffcc00, transparent:true}));
-    particle.position.copy(pos);
-    let angle = Math.random()*Math.PI*2, spd = 0.1+Math.random()*0.2;
-    particle.vel = new THREE.Vector3(Math.cos(angle)*spd, 0.05+Math.random()*0.15, Math.sin(angle)*spd);
-    particle.life = 30+Math.floor(Math.random()*20);
-    scene.add(particle); particles.push(particle);
-  }
-  for (let zi = zombies.length-1; zi >= 0; zi--) {
-    let z = zombies[zi];
-    if (z.position.distanceTo(pos) < blastRadius) { scene.remove(z); zombies.splice(zi,1); score+=10; updateScore(); }
-  }
-  if (controls.getObject().position.distanceTo(pos) < blastRadius*0.6) takeDamage(1);
-  scene.remove(grenade);
-}
-let particles = [];
-
-// ── Movement ──────────────────────────────────────────────────────────────
-let move = {forward:false,backward:false,left:false,right:false};
-document.addEventListener('keydown', (e) => {
-  if (!gameStarted) return;
-  if (e.code==='KeyW') move.forward=true;
-  if (e.code==='KeyS') move.backward=true;
-  if (e.code==='KeyA') move.left=true;
-  if (e.code==='KeyD') move.right=true;
-  if (e.code==='Space' && canJump) { velocityY=0.2; canJump=false; }
-  if (e.code==='KeyG') throwGrenade();
-});
-document.addEventListener('keyup', (e) => {
-  if (e.code==='KeyW') move.forward=false;
-  if (e.code==='KeyS') move.backward=false;
-  if (e.code==='KeyA') move.left=false;
-  if (e.code==='KeyD') move.right=false;
-});
-let speed = 0.1;
-function checkCollision(x, z) {
-  for (let h of houses) if (Math.abs(x-h.x)<h.size && Math.abs(z-h.z)<h.size) return true;
-  return false;
-}
-function damageEffect() {
-  document.body.style.background='rgba(255,0,0,0.3)';
-  setTimeout(()=>document.body.style.background='black', 120);
-}
-
-// ── Minimap ───────────────────────────────────────────────────────────────
-const mmCanvas = document.getElementById('minimap');
-const mmCtx = mmCanvas.getContext('2d');
-const MM_SIZE = 180, WORLD_HALF = 55;
-function worldToMap(wx, wz) {
-  return { x: ((wx+WORLD_HALF)/(WORLD_HALF*2))*MM_SIZE, y: ((wz+WORLD_HALF)/(WORLD_HALF*2))*MM_SIZE };
-}
-function drawMinimap() {
-  mmCtx.clearRect(0, 0, MM_SIZE, MM_SIZE);
-  mmCtx.fillStyle='rgba(20,60,20,0.88)'; mmCtx.fillRect(0,0,MM_SIZE,MM_SIZE);
-  mmCtx.strokeStyle='rgba(255,255,255,0.07)'; mmCtx.lineWidth=0.5;
-  for (let g=0; g<=MM_SIZE; g+=MM_SIZE/11) {
-    mmCtx.beginPath(); mmCtx.moveTo(g,0); mmCtx.lineTo(g,MM_SIZE); mmCtx.stroke();
-    mmCtx.beginPath(); mmCtx.moveTo(0,g); mmCtx.lineTo(MM_SIZE,g); mmCtx.stroke();
-  }
-  for (let h of houses) {
-    let p=worldToMap(h.x,h.z), sz=6;
-    if(h.type==='skyscraper'){mmCtx.fillStyle='#778899';sz=7;}
-    else if(h.type==='tall'){mmCtx.fillStyle='#8b7355';sz=6;}
-    else{mmCtx.fillStyle='#a0845c';sz=5;}
-    mmCtx.fillRect(p.x-sz/2,p.y-sz/2,sz,sz);
-    if(h.type!=='skyscraper'){mmCtx.fillStyle='#8b0000';mmCtx.fillRect(p.x-1.5,p.y-1.5,3,3);}
-  }
-  for (let pot of potions) {
-    let p=worldToMap(pot.position.x,pot.position.z);
-    mmCtx.beginPath();mmCtx.arc(p.x,p.y,5,0,Math.PI*2);mmCtx.fillStyle='rgba(68,170,255,0.25)';mmCtx.fill();
-    mmCtx.beginPath();mmCtx.arc(p.x,p.y,3,0,Math.PI*2);mmCtx.fillStyle='#44aaff';mmCtx.fill();
-    mmCtx.beginPath();mmCtx.arc(p.x,p.y,1.2,0,Math.PI*2);mmCtx.fillStyle='white';mmCtx.fill();
-  }
-  for (let z of zombies) {
-    let p=worldToMap(z.position.x,z.position.z);
-    mmCtx.beginPath();mmCtx.arc(p.x,p.y,2.5,0,Math.PI*2);mmCtx.fillStyle='#ff3322';mmCtx.fill();
-  }
-  let player=controls.getObject(), pp=worldToMap(player.position.x,player.position.z);
-  let euler=new THREE.Euler(); euler.setFromQuaternion(camera.quaternion,'YXZ');
-  let yaw=euler.y;
-  mmCtx.save(); mmCtx.translate(pp.x,pp.y); mmCtx.rotate(-yaw);
-  mmCtx.beginPath(); mmCtx.moveTo(0,-7); mmCtx.lineTo(4,5); mmCtx.lineTo(-4,5); mmCtx.closePath();
-  mmCtx.fillStyle='white'; mmCtx.fill();
-  mmCtx.strokeStyle='rgba(0,0,0,0.5)'; mmCtx.lineWidth=1; mmCtx.stroke();
-  mmCtx.restore();
-  mmCtx.strokeStyle='rgba(255,255,255,0.18)'; mmCtx.lineWidth=1; mmCtx.strokeRect(0,0,MM_SIZE,MM_SIZE);
-}
-
-// ── Game reset ────────────────────────────────────────────────────────────
-function resetGame() {
-  // Remove old zombies, bullets, potions, grenades from scene
-  zombies.forEach(z => scene.remove(z)); zombies.length = 0;
-  bullets.forEach(b => scene.remove(b)); bullets.length = 0;
-  zombieBullets.forEach(b => scene.remove(b)); zombieBullets.length = 0;
-  grenades.forEach(g => scene.remove(g)); grenades.length = 0;
-  particles.forEach(p => scene.remove(p)); particles.length = 0;
-  potions.forEach(p => scene.remove(p)); potions.length = 0;
-
-  // Reset player
-  controls.getObject().position.set(4, 4, 10);
-  health = maxHealth; shield = 0; score = 0;
-  updateHealthBar(); updateShieldBar(); updateScore();
-  velocityY = 0; canJump = false; canShoot = true;
-  spawnDelay = 5000; zombiesSpawned = 0; zombieSpeed = 0.02;
-  canThrowGrenade = true; updateGrenadeUI(true, 0);
-  vignette.style.setProperty('--vignette-alpha', 0);
-  vignette.style.background = 'radial-gradient(ellipse at center, transparent 40%, rgba(180,0,0,0) 100%)';
-
-  // Spawn initial zombies
-  for (let i=0; i<3; i++) createZombie(Math.random()*40-20, Math.random()*40-20);
-
-  // Clear existing spawn/potion timers and restart
-  if (spawnLoopTimeout) clearTimeout(spawnLoopTimeout);
-  spawnLoopTimeout = setTimeout(spawnZombieLoop, spawnDelay);
-  setTimeout(spawnPotion, 2000);
-
-  if (scoreInterval) clearInterval(scoreInterval);
-  scoreInterval = setInterval(() => { if (gameStarted) { score++; updateScore(); } }, 500);
-}
-
-// ── Minimap legend ────────────────────────────────────────────────────────
-function drawLegend() {
-  let lc = document.createElement('canvas'); lc.width = 180; lc.height = 48;
-  lc.style.cssText = 'position:absolute;bottom:20px;right:20px;pointer-events:none;border-radius:0 0 6px 6px;';
-  let lx = lc.getContext('2d');
-  lx.fillStyle = 'rgba(0,0,0,0.55)'; lx.fillRect(0,0,180,48);
-  const items=[{color:'#a0845c',label:'House'},{color:'#778899',label:'Skyscraper'},{color:'#44aaff',label:'Potion'},{color:'#ff3322',label:'Zombie'},{color:'white',label:'You'}];
-  lx.font='10px Arial';
-  items.forEach((item,i)=>{
-    let col=i<3?0:1, row=i<3?i:i-3;
-    let bx=8+col*88, by=8+row*14;
-    lx.fillStyle=item.color; lx.fillRect(bx,by+1,9,9);
-    lx.fillStyle='rgba(255,255,255,0.8)'; lx.fillText(item.label,bx+13,by+9);
-  });
-  document.body.appendChild(lc);
-}
-drawLegend();
-
-// ── Animate ───────────────────────────────────────────────────────────────
-let animLoopRunning = false;
-const ZOMBIE_SHOOT_RANGE = 20;
-
-function animate() {
-  requestAnimationFrame(animate);
-  if (!gameStarted) { renderer.render(scene, camera); return; }
-
-  let player = controls.getObject();
-  let oldX = player.position.x, oldZ = player.position.z;
-  if (move.forward) controls.moveForward(currentSpeed);
-  if (move.backward) controls.moveForward(-speed);
-  if (move.left) controls.moveRight(-speed);
-  if (move.right) controls.moveRight(speed);
-  let newX = player.position.x, newZ = player.position.z;
-  if (checkCollision(newX, newZ)) { player.position.x = oldX; player.position.z = oldZ; }
-  velocityY += gravity; player.position.y += velocityY;
-  if (player.position.y < 2) { player.position.y = 2; velocityY = 0; canJump = true; }
-
-  let time = performance.now() * 0.002;
-  gun.position.x = 0.3 + Math.sin(time) * 0.02;
-  gun.position.y = -0.3 + Math.cos(time) * 0.02;
-
-  // Potions
-  for (let pi = potions.length-1; pi >= 0; pi--) {
-    let p = potions[pi];
-    p.position.y = Math.sin(time*1.5+pi*2.0)*0.18+0.5; p.rotation.y += 0.03;
-    let glowLight = p.children.find(c=>c.isLight);
-    if (glowLight) glowLight.intensity = 2.5+Math.sin(time*3+pi)*1.0;
-    let dx=player.position.x-p.position.x, dz=player.position.z-p.position.z;
-    if (Math.sqrt(dx*dx+dz*dz) < 1.5) {
-      health=maxHealth; updateHealthBar(); shield=maxShield; updateShieldBar(); showPotionPickup();
-      scene.remove(p); potions.splice(pi,1);
-    }
-  }
-
-  // Player bullets
-  bullets.forEach((b,i) => {
-    b.position.add(b.velocity);
-    for (let zi=0; zi<zombies.length; zi++) {
-      let z=zombies[zi];
-      if (b.position.distanceTo(z.position) < 2.5) {
-        showHitmarker();
-        gun.position.z -= 0.1; setTimeout(()=>gun.position.z+=0.1, 50);
-        z.children.forEach(part=>part.material&&part.material.color&&part.material.color.set(0xff0000));
-        setTimeout(()=>z.children.forEach(part=>part.material&&part.material.color&&part.material.color.set(0x3a5f3a)), 100);
-        z.health--;
-        scene.remove(b); bullets.splice(i,1);
-        if (z.health<=0) { scene.remove(z); zombies.splice(zi,1); score+=5; updateScore(); }
-        return;
-      }
-    }
-    if (b.position.length()>200) { scene.remove(b); bullets.splice(i,1); }
-  });
-
-  // Zombie separation
-  zombies.forEach(z=>{
-    zombies.forEach(other=>{
-      if (z!==other) {
-        let d=z.position.distanceTo(other.position);
-        if (d<1.5) { let push=z.position.clone().sub(other.position).normalize(); z.position.add(push.multiplyScalar(0.02)); }
-      }
-    });
-  });
-
-  // Grenades
-  for (let gi=grenades.length-1; gi>=0; gi--) {
-    let g=grenades[gi]; let age=Date.now()-g.thrown;
-    g.gravityVel-=0.01; g.velocity.y+=g.gravityVel*0.01; g.position.add(g.velocity);
-    if (g.position.y<0.2) { g.position.y=0.2; g.velocity.y*=-0.3; g.velocity.x*=0.85; g.velocity.z*=0.85; }
-    g.rotation.x+=0.08; g.rotation.z+=0.05;
-    if (age>=g.fuseTimer) { grenades.splice(gi,1); explodeGrenade(g); }
-  }
-
-  // Particles
-  for (let pi=particles.length-1; pi>=0; pi--) {
-    let p=particles[pi]; p.vel.y-=0.008; p.position.add(p.vel); p.life--;
-    p.material.opacity=p.life/50;
-    if (p.life<=0) { scene.remove(p); particles.splice(pi,1); }
-  }
-
-  // Zombie AI
-  zombies.forEach(z=>{
-    let dx=player.position.x-z.position.x, dz=player.position.z-z.position.z;
-    let dist=Math.sqrt(dx*dx+dz*dz);
-    z.lookAt(player.position.x,z.position.y,player.position.z);
-    if (dist>0.1) { z.position.x+=dx/dist*zombieSpeed; z.position.z+=dz/dist*zombieSpeed; }
-    if (dist<1.5) {
-      if (!z.hitCooldown||z.hitCooldown<=0) { takeDamage(1); camera.rotation.x-=0.03; setTimeout(()=>camera.rotation.x+=0.03,20); z.hitCooldown=60; }
-    }
-    if (z.hitCooldown>0) z.hitCooldown--;
-    if (dist>4 && dist<ZOMBIE_SHOOT_RANGE) {
-      if (!z.shootCooldown||z.shootCooldown<=0) { zombieShoot(z); z.shootCooldown=180; }
-    }
-    if (z.shootCooldown>0) z.shootCooldown--;
-  });
-
-  // Zombie bullets
-  for (let bi=zombieBullets.length-1; bi>=0; bi--) {
-    let b=zombieBullets[bi]; b.position.add(b.velocity);
-    if (b.position.distanceTo(player.position)<1.0) {
-      takeDamage(1); scene.remove(b); zombieBullets.splice(bi,1); continue;
-    }
-    if (b.position.length()>300||b.position.y<0) { scene.remove(b); zombieBullets.splice(bi,1); }
-  }
-
-  drawMinimap();
-  renderer.render(scene, camera);
-}
-
-// Initial render (show world in background before game starts)
-animLoopRunning = true;
-animate();
-
-updateHealthBar(); updateShieldBar();
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-</script>
+<script type="module" src="game.js"></script>
 </body>
 </html>
